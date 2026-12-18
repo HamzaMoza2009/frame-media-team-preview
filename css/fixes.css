@@ -101,15 +101,14 @@ body.chat-lock .main{height:100dvh}
 .msg .bub ul{display:block;padding-left:16px;margin:8px 0 0}
 .msg .bub li{margin:0 0 5px;line-height:1.45}
 .msg .bub li:last-child{margin-bottom:0}
-.chat-screen .chat-dock{flex:0 0 auto;padding-top:10px;
-  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.02) 40%)}
-.chat-screen .suggests{display:flex;flex-wrap:nowrap;gap:7px;margin:0 0 10px;overflow-x:auto;
-  scrollbar-width:none;padding-bottom:2px}
-.chat-screen .suggests::-webkit-scrollbar{display:none}
-.chat-screen .suggest{padding:7px 10px;font-size:11px;line-height:1.2;flex:0 0 auto;white-space:nowrap}
-@media (min-width:1000px){.chat-screen .suggests{flex-wrap:wrap;overflow:visible}}
+.chat-screen .chat-dock{flex:0 0 auto;padding-top:10px;background:none}
+.chat-screen .composer .in{box-shadow:0 8px 20px rgba(60,40,30,.10)}
+[data-theme="dark"] .chat-screen .composer .in,
+html:not([data-theme="light"]) .chat-screen .composer .in{box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.chat-screen .suggests{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px;overflow:visible}
+.chat-screen .suggest{padding:7px 10px;font-size:11px;line-height:1.25;flex:0 0 auto;max-width:100%;text-align:left}
 .chat-screen .composer{position:static;margin:0;padding:0}
-.chat-screen .composer .hint{margin-top:7px}
+.chat-screen .composer .hint{margin-top:9px;font-size:10.5px;color:var(--dim);text-align:center;background:none}
 [data-theme="light"] .chat-intro{background:#fff}
 @media (min-width:1000px){
   .chat-screen{left:auto;height:calc(100dvh - 111px);padding:0}
