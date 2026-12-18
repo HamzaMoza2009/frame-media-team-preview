@@ -263,3 +263,109 @@ img.img-fail{opacity:0}
 
 /* images keep their box: no reflow when they decode */
 img{background-color:rgba(0,0,0,.06)}
+
+/* ============================================================
+   Create task sheet
+   ============================================================ */
+.compose-sheet{max-height:92vh;display:flex;flex-direction:column;padding-bottom:0}
+.cs-body{overflow-y:auto;flex:1;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.fl{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
+.fl:first-child{margin-top:6px}
+.fl .opt{font-weight:600;letter-spacing:.04em;text-transform:none;color:var(--dim);font-size:10px}
+.fi{width:100%;min-height:48px;padding:13px 14px;border-radius:16px;font-size:14px;font-family:inherit;
+  background:rgba(255,255,255,.9);border:1px solid rgba(26,18,30,.1);color:var(--text);outline:none}
+.fi::placeholder{color:var(--dim)}
+.fi:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,46,.16)}
+.fi.ta{min-height:96px;resize:vertical;line-height:1.5}
+select.fi{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 21px,calc(100% - 15px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:40px}
+[data-theme="dark"] .fi{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.hint{display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:11px;line-height:1.5;color:var(--muted)}
+.hint svg{width:14px;height:14px;flex:0 0 14px;margin-top:1px;color:var(--accent)}
+
+.type-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.type-card{position:relative;text-align:left;padding:14px;border-radius:18px;min-height:124px;
+  display:flex;flex-direction:column;gap:5px;background:rgba(255,255,255,.7);border:1.5px solid rgba(26,18,30,.09);
+  transition:border-color .16s ease,background .16s ease,transform .12s ease}
+.type-card:active{transform:scale(.985)}
+.type-card .tc-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;margin-bottom:4px;
+  background:rgba(26,18,30,.06);color:var(--text)}
+.type-card .tc-ic svg{width:16px;height:16px}
+.type-card .tc-t{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.type-card .tc-d{font-size:10.5px;line-height:1.45;color:var(--muted)}
+.type-card .tc-check{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
+  display:grid;place-items:center;border:1.5px solid rgba(26,18,30,.16);opacity:.5}
+.type-card .tc-check svg{width:11px;height:11px;opacity:0}
+.type-card.on{border-color:var(--accent);background:#fff;box-shadow:0 12px 30px rgba(244,84,31,.16)}
+.type-card.on .tc-ic{background:linear-gradient(150deg,#ff6a2e,#f4304f);color:#fff}
+.type-card.on .tc-check{background:var(--accent);border-color:var(--accent);opacity:1}
+.type-card.on .tc-check svg{opacity:1;color:#fff}
+[data-theme="dark"] .type-card{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+[data-theme="dark"] .type-card .tc-ic{background:rgba(255,255,255,.08)}
+[data-theme="dark"] .type-card.on{background:rgba(255,90,46,.12);border-color:var(--accent)}
+
+.cs-actions{display:flex;gap:10px;padding:14px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line);
+  position:sticky;bottom:0;background:var(--sheet-bg,transparent)}
+.cs-actions .btn{flex:1;height:48px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ============================================================
+   Library: file rows
+   ============================================================ */
+.file-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:18px;margin-bottom:8px;
+  background:rgba(255,255,255,.78);border:1px solid rgba(26,18,30,.07)}
+[data-theme="dark"] .file-row{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.08)}
+.fr-thumb{position:relative;width:52px;height:52px;border-radius:14px;overflow:hidden;flex:0 0 52px;
+  background:linear-gradient(140deg,#2a1f2e,#151018)}
+.fr-thumb img{width:100%;height:100%;object-fit:cover}
+.fr-ty{position:absolute;left:4px;bottom:4px;font-size:7.5px;font-weight:800;letter-spacing:.06em;
+  padding:2px 4px;border-radius:4px;background:rgba(8,6,12,.72);color:#fff}
+.fr-main{flex:1;min-width:0}
+.fr-nm{font-size:13px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-meta{font-size:10.5px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-act{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:0 0 36px;
+  background:rgba(26,18,30,.05);color:var(--text)}
+.fr-act svg{width:15px;height:15px}
+[data-theme="dark"] .fr-act{background:rgba(255,255,255,.07)}
+.row-list{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:12px;padding:9px;border-radius:16px;text-align:left;
+  background:rgba(255,255,255,.7);border:1px solid rgba(26,18,30,.06);width:100%}
+[data-theme="dark"] .row{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.07)}
+.row-th{width:42px;height:42px;border-radius:12px;overflow:hidden;flex:0 0 42px}
+.row-th img{width:100%;height:100%;object-fit:cover}
+.row .nm{font-size:12.5px;font-weight:600}
+.row .mt{font-size:10.5px;color:var(--muted);margin-top:2px}
+.row svg{width:16px;height:16px;color:var(--dim)}
+
+/* compose action bar: opaque so content never shows through */
+.cs-actions{background:#fff;margin-top:6px}
+[data-theme="dark"] .cs-actions{background:#15151c}
+
+/* ============================================================
+   Navigation contrast
+   The active pill is the orange-red gradient, so its icon and label
+   must be knocked out white; inactive items get a legible tint.
+   ============================================================ */
+.tab.on,.tab.on svg,.tab.on .lb{color:#fff}
+.tab.on svg{stroke-width:1.9}
+[data-theme="dark"] .tab{color:rgba(255,255,255,.7)}
+[data-theme="light"] .tab{color:rgba(28,18,34,.62)}
+[data-theme="dark"] .tabbar{border-color:rgba(255,255,255,.13)}
+[data-theme="light"] .tabbar{border-color:rgba(26,18,30,.08)}
+
+/* desktop sidebar: active row and its icon */
+[data-theme="dark"] .nav-item{color:rgba(255,255,255,.72)}
+[data-theme="light"] .nav-item{color:rgba(28,18,34,.66)}
+[data-theme="dark"] .nav-item.active{background:rgba(255,255,255,.1);color:#fff}
+[data-theme="light"] .nav-item.active{background:rgba(244,84,31,.1);color:#1c1222}
+[data-theme="dark"] .nav-item.active svg{color:#ff8f63}
+[data-theme="light"] .nav-item.active svg{color:#e8501f}
+[data-theme="dark"] .nav-item .count{color:rgba(255,255,255,.55)}
+
+/* deeper active pill so the white icon and label clear 4.5:1 */
+.tab.on{background:linear-gradient(150deg,#f0511f,#c81f45);box-shadow:0 8px 22px rgba(214,40,60,.34)}
+[data-theme="light"] .tab{color:rgba(28,18,34,.74)}
+[data-theme="light"] .tabbar .tab:not(.on) svg{color:rgba(28,18,34,.72)}
+[data-theme="dark"] .tabbar .tab:not(.on) svg{color:rgba(255,255,255,.72)}
+/* final: both ends of the active pill clear 4.5:1 against white */
+.tab.on{background:linear-gradient(150deg,#d43c17,#a81a3a)}
