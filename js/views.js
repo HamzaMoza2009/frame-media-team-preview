@@ -280,6 +280,22 @@ function taskRow(t) {
   </button>`;
 }
 
+function poolCard(t) {
+  const pr = progressOf(t);
+  const late = String(t.deadline).startsWith('Overdue');
+  return `<div class="pool-card team-${t.team}" data-pool="${t.id}">
+    <button class="pool-body" data-nav="/tasks/${t.id}">
+      ${t.image ? `<img class="pool-thumb" src="${t.image}" alt="">` : `<div class="icn">${icon('file')}</div>`}
+      <div style="flex:1;min-width:0">
+        <div class="pool-tags">${teamTag(t.team)}${t.type === 'tree' ? '<span class="tag tree">Tree</span>' : ''}${late ? '<span class="pill overdue-pill">Overdue</span>' : ''}</div>
+        <div class="ttl">${t.title}</div>
+        <div class="pool-meta">${t.deadline}${pr ? ` · ${pr.total ? pr.done + '/' + pr.total + ' subtasks' : 'no subtasks yet'}` : ''}</div>
+      </div>
+    </button>
+    <button class="claim-btn" data-act="claim" data-id="${t.id}">${icon('plus')} Claim</button>
+  </div>`;
+}
+
 function tasksView() {
   const u = currentUser();
   const c = caps(u);
@@ -296,8 +312,10 @@ function tasksView() {
   };
   const overdue = all.filter(t => String(t.deadline).startsWith('Overdue')).length;
   const today = all.filter(t => t.deadline === 'Today').length;
+  const pool = list.filter(t => !t.assignee && t.status !== 'done');
+  const owned = list.filter(t => t.assignee);
   const lanes = [['progress','In progress'],['review','In review'],['todo','To do'],['done','Done']]
-    .map(([k, label]) => [k, label, list.filter(t => t.status === k)])
+    .map(([k, label]) => [k, label, owned.filter(t => t.status === k)])
     .filter(([, , items]) => items.length);
 
   return `
@@ -318,6 +336,12 @@ function tasksView() {
   ${c.createTask ? `<button class="btn primary block" style="margin-top:14px" data-act="new">${icon('plus')} New task</button>` : ''}
 
   ${list.length ? `<div class="swipe-teach" style="margin-top:12px">${icon('swipe')}<span class="tx">Swipe a card to change its status</span><span class="arw">${icon('arrowRight')}</span></div>` : ''}
+
+  ${pool.length ? `<div class="lane pool-lane">
+    <div class="lane-head"><span class="dot pool"></span><span class="t">Open · claim one</span><span class="n">${pool.length}</span></div>
+    <p class="pool-hint">Nobody owns these yet. Claim one and it lands in your own work.</p>
+    ${pool.map(poolCard).join('')}
+  </div>` : ''}
 
   ${lanes.map(([k, label, items]) => `
     <div class="lane">
@@ -351,7 +375,7 @@ function taskCard(t) {
           ${late ? `<span class="pill" style="color:#ff7a5c;background:rgba(255,90,46,.1);border-color:rgba(255,90,46,.25)">Overdue</span>` : ''}
         </div>
         <div class="ttl">${t.title}</div>
-        <div class="meta">${av(who, 'xs')} <span>${who.name.split(' ')[0]}</span><span style="width:2px;height:2px;border-radius:50%;background:var(--dim);display:inline-block"></span><span>${t.deadline}</span></div>
+        <div class="meta">${t.assignee ? av(who, 'xs') : ''} <span>${t.assignee ? who.name.split(' ')[0] : 'Unowned'}</span><span style="width:2px;height:2px;border-radius:50%;background:var(--dim);display:inline-block"></span><span>${t.deadline}</span></div>
       </div>
     </div>
     <div class="foot">
@@ -402,7 +426,7 @@ function taskView(id, inSheet) {
       <p class="sub" style="margin-top:12px">${t.desc}</p>
 
       <div class="kv">
-        <div class="cell"><div class="k">Assignee</div><div class="v">${av(who, 'sm')} ${who.name.split(' ')[0]}</div></div>
+        <div class="cell"><div class="k">Owner</div><div class="v">${t.assignee ? `${av(who, 'sm')} ${who.name.split(' ')[0]}` : '<span style="color:var(--muted)">Unowned</span>'}</div></div>
         <div class="cell"><div class="k">Team</div><div class="v">${team.name}</div></div>
         <div class="cell"><div class="k">Priority</div><div class="v" style="color:${t.priority === 'high' ? '#ff8a63' : 'var(--text)'}">${t.priority === 'high' ? 'High' : 'Normal'}</div></div>
         <div class="cell"><div class="k">Due</div><div class="v">${t.deadline}</div></div>
@@ -412,7 +436,11 @@ function taskView(id, inSheet) {
         ${t.status === 'done'
           ? `<button class="btn primary" data-act="share" data-kind="task" data-id="${t.id}">${icon('share')} Share</button>`
           : `<button class="btn" data-act="noop">${icon('upload')} Deliver files</button>`}
-        ${c.createTask ? `<button class="btn" data-act="assign">${icon('userPlus')} Assign</button>` : ''}
+        ${!t.assignee
+          ? `<button class="btn primary" data-act="claim" data-id="${t.id}">${icon('plus')} Claim this task</button>`
+          : (t.assignee === currentUser().id || currentUser().role === 'admin')
+            ? `<button class="btn" data-act="release" data-id="${t.id}">${icon('arrowLeft')} Release to pool</button>`
+            : ''}
       </div>
 
       ${pr ? `
@@ -648,6 +676,16 @@ function teamView() {
     </div>
   </div>
 
+  ${(() => {
+    const pool = DATA.tasks.filter(t => !t.assignee && t.status !== 'done' && (c.team === 'all' || t.team === u.team));
+    return `<div class="pool-summary">
+      <div class="ps-n">${pool.length}</div>
+      <div class="ps-main"><div class="ps-t">Open in the pool</div>
+        <div class="ps-s">Unowned work anyone on the crew can claim.</div></div>
+      <button class="btn sm" data-nav="/tasks">View</button>
+    </div>`;
+  })()}
+
   ${order.map(k => {
     const team = DATA.teams[k];
     const lead = P(team.lead);
@@ -689,33 +727,45 @@ function teamView() {
 function assistantView() {
   const u = currentUser();
   const ctx = u.role === 'admin' ? 'All teams' : u.role === 'guest' ? 'Course & application' : teamName(u);
+  const scopeWord = u.role === 'guest' ? 'course' : u.role === 'admin' ? 'program' : 'team';
+  const hasUserMsg = state.chat.some(m => m.role === 'user');
   return `
   <div class="chat-screen">
-  <div class="page-head" style="align-items:center">
-    <div>
-      <div class="eyebrow">Assistant</div>
-      <h1 class="display">Ask Media Hub</h1>
+    <div class="chat-head">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Assistant</div>
+          <h1 class="display">Ask Media Hub</h1>
+        </div>
+        <span class="pill accent">${ctx}</span>
+      </div>
     </div>
-    <span class="pill accent">${ctx}</span>
-  </div>
 
-  <div class="chat">
-    ${state.chat.map(m => m.role === 'user'
-      ? `<div class="msg user"><div class="bub">${m.html}</div></div>`
-      : `<div class="msg ai"><div class="ai-av">${icon('sparkle')}</div><div class="bub">${m.html}</div></div>`).join('')}
-  </div>
-
-  <div class="suggests" style="margin-top:16px">
-    ${suggestions(u).map(s => `<button class="suggest" data-act="ask" data-id="${encodeURIComponent(s)}">${s}</button>`).join('')}
-  </div>
-
-  <div class="composer">
-    <div class="in">
-      <input id="chatInput" placeholder="${u.role === 'guest' ? 'Ask about the course…' : 'Ask about tasks, captions, the course…'}">
-      <button class="send" data-act="chatsend">${icon('send')}</button>
+    <div class="chat" id="chatLog">
+      ${hasUserMsg ? '' : `<div class="chat-intro">
+        <div class="ci-av">${icon('sparkle')}</div>
+        <div class="ci-tx">
+          <div class="ci-t">Ask about your ${scopeWord}'s work</div>
+          <div class="ci-s">Deadlines, owners, captions, the course. Pick a question below or type your own.</div>
+        </div>
+      </div>`}
+      ${state.chat.map(m => m.role === 'user'
+        ? `<div class="msg user"><div class="bub">${m.html}</div></div>`
+        : `<div class="msg ai"><div class="ai-av">${icon('sparkle')}</div><div class="bub">${m.html}</div></div>`).join('')}
     </div>
-    <div class="hint">Mock assistant · answers are scripted from your ${u.role === 'guest' ? 'course' : u.role === 'admin' ? 'program' : 'team'} data</div>
-  </div>
+
+    <div class="chat-dock">
+      <div class="suggests">
+        ${suggestions(u).map(s => `<button class="suggest" data-act="ask" data-id="${encodeURIComponent(s)}">${s}</button>`).join('')}
+      </div>
+      <div class="composer">
+        <div class="in">
+          <input id="chatInput" placeholder="${u.role === 'guest' ? 'Ask about the course…' : 'Ask about tasks, captions, the course…'}">
+          <button class="send" data-act="chatsend">${icon('send')}</button>
+        </div>
+        <div class="hint">Mock assistant · answers are scripted from your ${scopeWord} data</div>
+      </div>
+    </div>
   </div>`;
 }
 
