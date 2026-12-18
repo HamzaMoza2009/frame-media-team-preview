@@ -127,10 +127,13 @@ function homeView() {
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 16px">
       <div>
         <span class="kicker">Friday, 18 December</span>
-        <h1 class="ed-display" style="font-size:32px;margin-top:7px">Morning, <em>${u.name.split(' ')[0]}</em>.</h1>
+        <h1 class="greet">Morning, <em>${u.name.split(' ')[0]}</em>.</h1>
       </div>
       <span class="tag ${u.team}" style="margin-bottom:5px">${teamName(u)}</span>
     </div>
+
+    <div class="home-grid">
+    <div class="home-main">
 
     ${hero ? `<button class="ed-hero" data-nav="/tasks/${hero.id}">
       ${hero.image ? `<img src="${hero.image}" alt="">` : ''}
@@ -147,10 +150,6 @@ function homeView() {
     </button>
 
     <div class="overlap">
-      <div>
-        <div class="oc-n">${open.length}</div>
-        <div class="oc-k">${u.role === 'lead' ? 'Team open' : 'My tasks'}</div>
-      </div>
       <div class="oc-mid">
         <div class="oc-t">${pr ? pr.done + '/' + pr.total + ' subtasks done' : 'Production in progress'}</div>
         <div class="bar"><i style="width:${pr ? pr.pct : 40}%"></i></div>
@@ -163,11 +162,13 @@ function homeView() {
         <span class="ic">${icon('tasks')}</span>
         <span class="n">${open.length}</span>
         <span class="k">${u.role === 'lead' ? 'Team open' : 'My tasks'}</span>
+        <span class="m-list">${rows.slice(0, 3).map(t => `<span><i></i>${t.title.split('—')[0].trim()}</span>`).join('')}</span>
       </button>
       <button class="m m-b" data-nav="/tasks">
         <span class="ic">${icon('clock')}</span>
         <span class="n">${overdue.length}</span>
         <span class="k">Overdue</span>
+        ${overdue.length ? `<span class="m-sub">${overdue[0].title.split('—')[0].trim()}</span>` : ''}
       </button>
       <button class="m m-c" data-nav="/tasks">
         <span class="n">${doneWeek}</span>
@@ -223,6 +224,27 @@ function homeView() {
         }).join('')}
       </div>
       <button class="btn block" style="margin-top:12px" data-nav="/assistant">${icon('sparkle')} Ask the assistant</button>
+    </div>
+    </div>
+
+    <aside class="home-rail">
+      <div class="rail-card">
+        <h4>Next deadlines</h4>
+        ${rows.map(t => `<button class="rail-item" data-nav="/tasks/${t.id}" style="width:100%;text-align:left">
+          <span class="ri-t">${t.title.split('—')[0].trim()}</span>
+          <span class="ri-d ${String(t.deadline).startsWith('Overdue') ? 'overdue' : ''}">${t.deadline}</span>
+        </button>`).join('')}
+      </div>
+      <div class="rail-card">
+        <h4>Crew activity</h4>
+        ${DATA.activity.slice(0, 4).map(a => `<div class="rail-item">
+          ${av(P(a.who), 'sm')}
+          <div style="min-width:0"><div class="ri-t">${P(a.who).name.split(' ')[0]}</div><div class="ri-m">${a.text}</div></div>
+          <span class="ri-d">${a.when}</span>
+        </div>`).join('')}
+      </div>
+      <button class="btn block" data-nav="/assistant">${icon('sparkle')} Ask the assistant</button>
+    </aside>
     </div>
   </div>`;
 }

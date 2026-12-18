@@ -166,6 +166,13 @@ function brand() {
   return `<div class="logo">${icon('aperture')}</div><div class="word">Media<em>Hub</em></div>`;
 }
 
+function topAction(path, u) {
+  const c = caps(u);
+  if (path === '/tasks' && c.createTask) return `<button class="btn primary sm" data-act="new">${icon('plus')} New task</button>`;
+  if (path === '/library' && (c.manageLibrary || c.createTask)) return `<button class="btn sm" data-act="upload">${icon('upload')} Upload</button>`;
+  return '';
+}
+
 function shell(inner) {
   const u = currentUser();
   const nav = navFor(u);
@@ -185,23 +192,28 @@ function shell(inner) {
   return `
   <aside class="sidebar">
     <div class="brand">${brand()}</div>
+    <div class="side-id">
+      ${av(u, 'sm')}
+      <div style="min-width:0"><div class="nm">${u.name.split(' ')[0]}</div><div class="rl">${u.title}</div></div>
+      <button class="icon-btn" style="width:28px;height:28px;border:0;background:none;margin-left:auto" data-nav="/profile" aria-label="Open profile">${icon('chevR')}</button>
+    </div>
+    ${u.team && DATA.teams[u.team] ? `<div class="side-team"><i></i>${DATA.teams[u.team].name}</div>` : ''}
     <div class="nav-list">${sideNav}</div>
     <div class="side-foot">
       <div class="side-user">
-        ${av(u, 'sm')}
-        <div style="flex:1;min-width:0"><div class="nm">${u.name}</div><div class="rl">${u.title}</div></div>
-        <button class="icon-btn" style="width:32px;height:32px;border:0;background:none" data-nav="/profile" aria-label="Open profile">${icon('chevR')}</button>
-      </div>
+        <div style="flex:1;min-width:0"><div class="rl">Prototype build · mock data</div></div>
     </div>
   </aside>
   <div class="main">
     <header class="topbar">
       <div class="brand">${brand()}</div>
-      <div class="tb-title">${pageTitle(path)}</div>
-      <div class="spacer"></div>
-      <button class="theme-sw" data-act="theme" data-id="toggle" aria-label="Switch theme">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
+      <div class="top-title">${pageTitle(path)}</div>
+      <div class="top-actions">
+        ${topAction(path, u)}
+        <button class="theme-sw" data-act="theme" data-id="toggle" aria-label="Switch theme">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
       <button class="icon-btn" data-act="notif">${icon('bell')}${state.notifRead ? '' : '<span class="dot"></span>'}</button>
-      <button class="avatar-btn" type="button" data-nav="/profile" aria-label="Open profile">${av(u, 'sm')}</button>
+        <button class="avatar-btn" type="button" data-nav="/profile" aria-label="Open profile">${av(u, 'sm')}</button>
+      </div>
     </header>
     ${inner}
   </div>
@@ -249,6 +261,7 @@ function render() {
   const chatBox = document.querySelector('.chat-screen .chat');
   if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
   renderOverlays();
+  markImages(document);
 }
 
 /* ---------------- skeleton ---------------- */
@@ -259,7 +272,8 @@ function skeletonView() {
       <div class="sk sk-sub"></div>
     </div>
     <div style="padding:0 18px">
-      <div class="sk sk-hero"></div>
+      <div class="sk sk-hero" style="height:300px;border-radius:28px"></div>
+      <div class="sk-mosaic"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="sk-card"><div class="sk-row"><div class="sk sk-av"></div>
         <div class="sk-lines"><div class="sk sk-l1"></div><div class="sk sk-l2"></div></div>
         <div class="sk sk-pill"></div></div></div>
@@ -392,9 +406,9 @@ function renderOverlays() {
   const box = document.getElementById('sheet');
   if (!box) return;
   if (state.compose) { renderCompose(box); return; }
-  if (state.share) { renderSheet(); return; }
+  if (state.share) { renderSheet(); markImages(box); return; }
   if (state.notifOpen) { renderNotif(box); return; }
-  if (state.taskSheet && !state.loading) { renderTaskSheet(box); return; }
+  if (state.taskSheet && !state.loading) { renderTaskSheet(box); markImages(box); return; }
   box.innerHTML = '';
 }
 
@@ -960,6 +974,14 @@ document.addEventListener('change', (e) => {
   if (act === 'composeassignee') state.compose.assignee = e.target.value;
   if (act === 'composedue') state.compose.due = e.target.value;
 });
+
+/* Images fade in when they decode, so nothing pops in mid-layout. */
+function markImages(root) {
+  (root || document).querySelectorAll('img').forEach((img) => {
+    if (img.complete && img.naturalWidth) img.classList.add('loaded');
+    else img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+  });
+}
 
 /* A missing image file never shows a broken icon: hide it and let the container gradient show. */
 document.addEventListener('error', (e) => {
