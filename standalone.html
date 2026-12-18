@@ -1452,6 +1452,254 @@ select.fi{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .tab.on{background:linear-gradient(150deg,#d43c17,#a81a3a)}
 
 </style>
+<style>
+/* ============================================================
+   Media Hub — overhaul.css
+   The design pass from the UI review. Loaded last, so it settles
+   the type scale, the colour system, shape, depth, motion and the
+   desktop composition on top of base.css and screens.css.
+   ============================================================ */
+
+/* ---------- 1. type scale ---------- */
+:root{
+  --t-display:44px;   /* sign-in headline */
+  --t-h1:34px;        /* page titles */
+  --t-h2:22px;        /* sheet titles, hero sub */
+  --t-body:16.5px;    /* card titles, lead text */
+  --t-meta:13px;      /* meta lines */
+  --t-kicker:10.5px;  /* uppercase labels only */
+  --lh-tight:1.02;
+}
+.ed-display{font-size:var(--t-h1);letter-spacing:-.035em;line-height:1.02}
+.ed-display em{font-weight:700;color:inherit}
+.ed-title{font-size:30px;line-height:1.02;letter-spacing:-.035em}
+.ed-sub{font-size:var(--t-meta);margin-top:8px}
+.kicker,.sec-num,.lane-head .t,.fl,.type-card .tc-t{font-size:var(--t-kicker);letter-spacing:.14em}
+
+/* body and meta never fall below 12.5px */
+.task-card .t,.task-row .t,.shoot .t,.file-row .fr-nm,.row .nm,.asset .nm,.m .v{font-size:var(--t-body)}
+.fr-meta,.row .mt,.asset .mt,.task-card .m,.task-row .m,.shoot .m,.ed-meta,.overlap .oc-t,
+.sec-link,.role-note,.swipe-teach,.hint,.detail-body,.comment .txt,.side-user .rl,.lane-head .n,
+.task-card .sub,.pstat .k,.ast .k,.m .k,.auth-foot,.foot-note,.fine{font-size:var(--t-meta)}
+.m .k,.ast .k,.pstat .k{font-size:11px;letter-spacing:.1em}
+.tag,.chip,.pill,.status{font-size:12px}
+.tab .lb{font-size:12.5px;letter-spacing:0}
+.fr-ty{font-size:9px;letter-spacing:.06em}
+
+/* ---------- 2. colour system ---------- */
+:root{
+  --accent:#ff5a2e;          /* action only */
+  --team-design:#e0336b;     /* rose */
+  --team-photo:#0f9b8e;      /* teal */
+  --team-edit:#7c4dd6;       /* violet */
+  --st-todo:#8b8794;
+  --st-progress:#5b6b8c;
+  --st-review:#b07d18;
+  --st-done:#1f9d63;
+  --danger:#e0342f;
+}
+[data-theme="light"]{
+  --team-design:#c8265a;
+  --team-photo:#0a7f75;
+  --team-edit:#6a3fc0;
+  --st-progress:#4a5a7a;
+}
+/* team tags */
+.tag.design{background:rgba(224,51,107,.12);color:var(--team-design)}
+.tag.photo{background:rgba(15,155,142,.12);color:var(--team-photo)}
+.tag.edit{background:rgba(124,77,214,.12);color:var(--team-edit)}
+[data-theme="dark"] .tag.design{background:rgba(224,51,107,.18);color:#ff7fa5}
+[data-theme="dark"] .tag.photo{background:rgba(15,155,142,.2);color:#4fd6c7}
+[data-theme="dark"] .tag.edit{background:rgba(124,77,214,.22);color:#b79bff}
+/* rails and lane dots */
+.task-card.team-design{box-shadow:inset 4px 0 0 var(--team-design)}
+.task-card.team-photo{box-shadow:inset 4px 0 0 var(--team-photo)}
+.task-card.team-edit{box-shadow:inset 4px 0 0 var(--team-edit)}
+.lane-head .dot.todo{background:var(--st-todo)}
+.lane-head .dot.progress{background:var(--st-progress)}
+.lane-head .dot.review{background:var(--st-review)}
+.lane-head .dot.done{background:var(--st-done)}
+/* status pills: neutral hues, never a team hue */
+.pill.st-progress{background:rgba(91,107,140,.14);color:var(--st-progress)}
+.pill.st-review{background:rgba(176,125,24,.14);color:var(--st-review)}
+.pill.st-done{background:rgba(31,157,99,.14);color:var(--st-done)}
+.pill.st-todo{background:rgba(139,135,148,.16);color:var(--st-todo)}
+[data-theme="dark"] .pill.st-progress{background:rgba(91,107,140,.28);color:#a9b8d6}
+[data-theme="dark"] .pill.st-review{background:rgba(176,125,24,.24);color:#e2b45c}
+[data-theme="dark"] .pill.st-done{background:rgba(31,157,99,.24);color:#5fd39a}
+.overdue,.tag.overdue,.due.late{color:var(--danger)}
+.bar i,.prog i{background:linear-gradient(90deg,var(--accent),#ff3d76)}
+
+/* ---------- 3 & 5. surfaces, radii, depth ---------- */
+:root{
+  --r-screen:28px;
+  --r-card:20px;
+  --r-thumb:12px;
+  --sh-1:0 2px 8px rgba(24,12,28,.06);
+  --sh-2:0 12px 28px rgba(24,12,28,.10);
+  --sh-3:0 24px 60px rgba(24,12,28,.18);
+  --glass-bg:rgba(255,255,255,.72);
+  --glass-bd:rgba(255,255,255,.8);
+}
+[data-theme="dark"]{
+  --sh-1:0 1px 3px rgba(0,0,0,.5);
+  --sh-2:0 12px 30px rgba(0,0,0,.5);
+  --sh-3:0 24px 60px rgba(0,0,0,.65);
+  --glass-bg:rgba(20,20,27,.7);
+  --glass-bd:rgba(255,255,255,.1);
+}
+.card,.task-card,.task-row,.shoot,.file-row,.row,.asset,.att,.comment,.kv .cell,.pstat .c,.ast,
+.collection,.empty,.swipe-wrap,.lib-card{border-radius:var(--r-card)}
+.ed-hero,.detail-hero{border-radius:var(--r-screen)}
+.fr-thumb,.row-th,.task-card .thumb,.task-card .ph{border-radius:var(--r-thumb)}
+.overlap,.detail-titlecard,.auth-card{border-radius:var(--r-card);box-shadow:var(--sh-2)}
+.sheet{border-radius:var(--r-screen) var(--r-screen) 0 0;box-shadow:var(--sh-3)}
+.card,.task-card,.file-row,.row,.asset,.shoot{box-shadow:var(--sh-1)}
+
+/* one glass recipe, floating bars only */
+.overlap,.detail-titlecard,.topbar,.tabbar,.auth-card{
+  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+  background:var(--glass-bg);border-color:var(--glass-bd);
+}
+
+/* light: visible page mesh, pure white cards */
+[data-theme="light"] .app{
+  background:
+    radial-gradient(70% 46% at 4% -6%, #ffd0b8 0%, rgba(255,208,184,0) 60%),
+    radial-gradient(60% 42% at 100% 2%, #ffc4e2 0%, rgba(255,196,226,0) 60%),
+    radial-gradient(72% 50% at 88% 100%, #d9ccff 0%, rgba(217,204,255,0) 64%),
+    radial-gradient(60% 40% at 10% 90%, #ffe3cf 0%, rgba(255,227,207,0) 62%),
+    linear-gradient(180deg,#fffaf6 0%,#f8f2fd 55%,#f2ecfb 100%)}
+[data-theme="light"] .card,[data-theme="light"] .task-card,[data-theme="light"] .file-row,
+[data-theme="light"] .row,[data-theme="light"] .asset,[data-theme="light"] .shoot{background:#fff;border-color:rgba(26,18,30,.055)}
+
+/* dark: lift card edges */
+[data-theme="dark"] .card,[data-theme="dark"] .task-card,[data-theme="dark"] .file-row,
+[data-theme="dark"] .row,[data-theme="dark"] .asset,[data-theme="dark"] .shoot{
+  background:rgba(255,255,255,.062);border-color:rgba(255,255,255,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 3px rgba(0,0,0,.5)}
+
+/* ---------- 4. mosaic: proportional numerals, real content ---------- */
+.m-a .n{font-size:56px}
+.m-b .n{font-size:40px}
+.m-c .n,.m-d .n{font-size:32px}
+.m-a{padding:16px;justify-content:flex-start;gap:10px}
+.m-a .m-list{margin-top:auto;display:flex;flex-direction:column;gap:5px;width:100%}
+.m-a .m-list span{font-size:12px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.m-a .m-list span i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.75);flex:0 0 4px}
+.m-b .m-sub{font-size:11.5px;color:rgba(255,255,255,.85);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- 3. home hierarchy ---------- */
+.ed-hero{height:300px}
+[data-theme="dark"] .ed-hero{height:320px}
+.overlap .oc-n{display:none}          /* the primary number lives in the mosaic now */
+.overlap{gap:14px}
+.overlap .oc-mid{flex:1}
+.greet{font-family:var(--display2);font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.05;color:var(--text);margin-top:6px}
+.greet em{font-style:normal;font-weight:500;color:var(--muted)}
+.task-card .thumb,.task-card .ph{width:48px;height:48px}
+
+/* ---------- 6. desktop composition ---------- */
+.home-grid{display:block}
+.home-rail{display:none}
+@media (min-width:1180px){
+  .home-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+  .home-rail{display:flex;flex-direction:column;gap:18px;position:sticky;top:84px}
+  .ed-hero{height:360px}
+  .mosaic{grid-template-columns:repeat(4,1fr);grid-template-rows:104px 104px 84px;
+    grid-template-areas:"a a b b" "a a c d" "e e e e"}
+  .m-a{grid-area:a}.m-b{grid-area:b}.m-c{grid-area:c}.m-d{grid-area:d}.m-e{grid-area:e}
+}
+.rail-card{background:var(--glass-bg);border:1px solid var(--glass-bd);border-radius:var(--r-card);
+  padding:16px;backdrop-filter:blur(24px);box-shadow:var(--sh-1)}
+[data-theme="dark"] .rail-card{background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.1)}
+.rail-card h4{font-size:var(--t-kicker);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.rail-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.rail-item:first-of-type{border-top:0}
+.rail-item .ri-t{font-size:13.5px;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-item .ri-m{font-size:12px;color:var(--muted);margin-top:2px}
+.rail-item .ri-d{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+
+/* sidebar identity */
+.side-id{display:flex;align-items:center;gap:11px;margin:0 14px 16px;padding:12px;border-radius:16px;
+  background:linear-gradient(140deg,rgba(255,90,46,.16),rgba(124,77,214,.14));border:1px solid rgba(255,255,255,.1)}
+.side-id .nm{font-size:13.5px;font-weight:650;line-height:1.2}
+.side-id .rl{font-size:11.5px;color:var(--muted);margin-top:2px}
+.side-team{display:inline-flex;align-items:center;gap:6px;margin:0 14px 14px;padding:5px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:600;background:rgba(224,51,107,.14);color:#ff7fa5}
+[data-theme="light"] .side-team{background:rgba(200,38,90,.1);color:#c8265a}
+.side-team i{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* topbar: page title + its action */
+.top-title{font-size:15px;font-weight:650;letter-spacing:-.01em}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+
+/* ---------- tasks screen: return the vertical space ---------- */
+.role-note{display:none}
+.tasks-head{padding:8px 0 0}
+.tasks-head .row{display:flex;align-items:center;gap:12px;margin-top:10px}
+.tasks-head .ed-sub{margin:0}
+.swipe-teach{padding:7px 11px;margin:12px 0 0;border-radius:12px}
+.swipe-teach svg{width:13px;height:13px}
+
+/* ---------- 7 & 8. motion, press, images, skeleton ---------- */
+.task-card,.shoot,.file-row,.row,.asset,.btn,.tab,.chip,.fr-act,.icon-btn,.theme-sw{
+  transition:transform .12s ease,box-shadow .16s ease,background .16s ease,color .16s ease}
+.task-card:active,.shoot:active,.file-row:active,.row:active,.asset:active{transform:scale(.985)}
+.btn:active,.chip:active,.tab:active,.icon-btn:active,.theme-sw:active,.fr-act:active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){
+  .task-card:hover,.shoot:hover,.file-row:hover,.row:hover,.asset:hover{transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .btn:hover{filter:brightness(1.06)}
+}
+img{opacity:0;transition:opacity .35s ease}
+img.loaded,img.img-fail{opacity:1}
+img.img-fail{opacity:0}
+.lane,.assets,.row-list{animation:fadeUp .28s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
+  img{opacity:1}
+}
+/* skeleton mirrors the real layout */
+.sk-hero{height:300px;border-radius:var(--r-screen)}
+.sk-mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:104px 104px 84px;gap:10px;
+  grid-template-areas:"a a b b" "a a c d" "e e e e";margin-top:18px}
+.sk-mosaic i{border-radius:var(--r-card);background:rgba(255,255,255,.07);display:block}
+.sk-mosaic i:nth-child(1){grid-area:a}.sk-mosaic i:nth-child(2){grid-area:b}
+.sk-mosaic i:nth-child(3){grid-area:c}.sk-mosaic i:nth-child(4){grid-area:d}
+.sk-mosaic i:nth-child(5){grid-area:e}
+
+/* ---------- icon rules ---------- */
+svg{stroke-width:1.75}
+.tab.on svg{stroke-width:1.75}
+.icon-btn svg,.fr-act svg,.theme-sw svg{width:18px;height:18px}
+
+/* ---------- fixes from the first render ---------- */
+@media (max-width:699px){
+  .topbar .brand{display:none}
+  .top-title{font-size:17px}
+  .ed-hero{height:260px}
+  .mosaic{grid-template-rows:96px 96px;grid-template-areas:"a a b b" "a a c d"}
+  .m-e{display:none}
+}
+.side-id{margin:0 14px 10px}
+.side-user .rl{font-size:12px}
+.side-foot{padding:14px 18px}
+.overlap .oc-mid{width:100%}
+.overlap .oc-t{font-size:12.5px;margin-bottom:8px;color:var(--muted)}
+
+/* mosaic tiles: content fits at every size */
+.m-b{padding:13px 14px}
+.m-b .n{font-size:36px;line-height:.9}
+.m-b .k{margin-top:5px}
+.m-b .m-sub{margin-top:auto;font-size:11px;line-height:1.25;white-space:normal;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:699px){ .mosaic{grid-template-rows:104px 104px} }
+.m-c,.m-d{padding:12px}
+.m-c .n,.m-d .n{font-size:30px}
+
+</style>
 </head>
 <body>
   <div id="app" class="app"></div>
@@ -1811,10 +2059,13 @@ function homeView() {
     <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 16px">
       <div>
         <span class="kicker">Friday, 18 December</span>
-        <h1 class="ed-display" style="font-size:32px;margin-top:7px">Morning, <em>${u.name.split(' ')[0]}</em>.</h1>
+        <h1 class="greet">Morning, <em>${u.name.split(' ')[0]}</em>.</h1>
       </div>
       <span class="tag ${u.team}" style="margin-bottom:5px">${teamName(u)}</span>
     </div>
+
+    <div class="home-grid">
+    <div class="home-main">
 
     ${hero ? `<button class="ed-hero" data-nav="/tasks/${hero.id}">
       ${hero.image ? `<img src="${hero.image}" alt="">` : ''}
@@ -1831,10 +2082,6 @@ function homeView() {
     </button>
 
     <div class="overlap">
-      <div>
-        <div class="oc-n">${open.length}</div>
-        <div class="oc-k">${u.role === 'lead' ? 'Team open' : 'My tasks'}</div>
-      </div>
       <div class="oc-mid">
         <div class="oc-t">${pr ? pr.done + '/' + pr.total + ' subtasks done' : 'Production in progress'}</div>
         <div class="bar"><i style="width:${pr ? pr.pct : 40}%"></i></div>
@@ -1847,11 +2094,13 @@ function homeView() {
         <span class="ic">${icon('tasks')}</span>
         <span class="n">${open.length}</span>
         <span class="k">${u.role === 'lead' ? 'Team open' : 'My tasks'}</span>
+        <span class="m-list">${rows.slice(0, 3).map(t => `<span><i></i>${t.title.split('—')[0].trim()}</span>`).join('')}</span>
       </button>
       <button class="m m-b" data-nav="/tasks">
         <span class="ic">${icon('clock')}</span>
         <span class="n">${overdue.length}</span>
         <span class="k">Overdue</span>
+        ${overdue.length ? `<span class="m-sub">${overdue[0].title.split('—')[0].trim()}</span>` : ''}
       </button>
       <button class="m m-c" data-nav="/tasks">
         <span class="n">${doneWeek}</span>
@@ -1907,6 +2156,27 @@ function homeView() {
         }).join('')}
       </div>
       <button class="btn block" style="margin-top:12px" data-nav="/assistant">${icon('sparkle')} Ask the assistant</button>
+    </div>
+    </div>
+
+    <aside class="home-rail">
+      <div class="rail-card">
+        <h4>Next deadlines</h4>
+        ${rows.map(t => `<button class="rail-item" data-nav="/tasks/${t.id}" style="width:100%;text-align:left">
+          <span class="ri-t">${t.title.split('—')[0].trim()}</span>
+          <span class="ri-d ${String(t.deadline).startsWith('Overdue') ? 'overdue' : ''}">${t.deadline}</span>
+        </button>`).join('')}
+      </div>
+      <div class="rail-card">
+        <h4>Crew activity</h4>
+        ${DATA.activity.slice(0, 4).map(a => `<div class="rail-item">
+          ${av(P(a.who), 'sm')}
+          <div style="min-width:0"><div class="ri-t">${P(a.who).name.split(' ')[0]}</div><div class="ri-m">${a.text}</div></div>
+          <span class="ri-d">${a.when}</span>
+        </div>`).join('')}
+      </div>
+      <button class="btn block" data-nav="/assistant">${icon('sparkle')} Ask the assistant</button>
+    </aside>
     </div>
   </div>`;
 }
@@ -2833,6 +3103,13 @@ function brand() {
   return `<div class="logo">${icon('aperture')}</div><div class="word">Media<em>Hub</em></div>`;
 }
 
+function topAction(path, u) {
+  const c = caps(u);
+  if (path === '/tasks' && c.createTask) return `<button class="btn primary sm" data-act="new">${icon('plus')} New task</button>`;
+  if (path === '/library' && (c.manageLibrary || c.createTask)) return `<button class="btn sm" data-act="upload">${icon('upload')} Upload</button>`;
+  return '';
+}
+
 function shell(inner) {
   const u = currentUser();
   const nav = navFor(u);
@@ -2852,23 +3129,28 @@ function shell(inner) {
   return `
   <aside class="sidebar">
     <div class="brand">${brand()}</div>
+    <div class="side-id">
+      ${av(u, 'sm')}
+      <div style="min-width:0"><div class="nm">${u.name.split(' ')[0]}</div><div class="rl">${u.title}</div></div>
+      <button class="icon-btn" style="width:28px;height:28px;border:0;background:none;margin-left:auto" data-nav="/profile" aria-label="Open profile">${icon('chevR')}</button>
+    </div>
+    ${u.team && DATA.teams[u.team] ? `<div class="side-team"><i></i>${DATA.teams[u.team].name}</div>` : ''}
     <div class="nav-list">${sideNav}</div>
     <div class="side-foot">
       <div class="side-user">
-        ${av(u, 'sm')}
-        <div style="flex:1;min-width:0"><div class="nm">${u.name}</div><div class="rl">${u.title}</div></div>
-        <button class="icon-btn" style="width:32px;height:32px;border:0;background:none" data-nav="/profile" aria-label="Open profile">${icon('chevR')}</button>
-      </div>
+        <div style="flex:1;min-width:0"><div class="rl">Prototype build · mock data</div></div>
     </div>
   </aside>
   <div class="main">
     <header class="topbar">
       <div class="brand">${brand()}</div>
-      <div class="tb-title">${pageTitle(path)}</div>
-      <div class="spacer"></div>
-      <button class="theme-sw" data-act="theme" data-id="toggle" aria-label="Switch theme">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
+      <div class="top-title">${pageTitle(path)}</div>
+      <div class="top-actions">
+        ${topAction(path, u)}
+        <button class="theme-sw" data-act="theme" data-id="toggle" aria-label="Switch theme">${icon(state.theme === 'dark' ? 'sun' : 'moon')}</button>
       <button class="icon-btn" data-act="notif">${icon('bell')}${state.notifRead ? '' : '<span class="dot"></span>'}</button>
-      <button class="avatar-btn" type="button" data-nav="/profile" aria-label="Open profile">${av(u, 'sm')}</button>
+        <button class="avatar-btn" type="button" data-nav="/profile" aria-label="Open profile">${av(u, 'sm')}</button>
+      </div>
     </header>
     ${inner}
   </div>
@@ -2916,6 +3198,7 @@ function render() {
   const chatBox = document.querySelector('.chat-screen .chat');
   if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
   renderOverlays();
+  markImages(document);
 }
 
 /* ---------------- skeleton ---------------- */
@@ -2926,7 +3209,8 @@ function skeletonView() {
       <div class="sk sk-sub"></div>
     </div>
     <div style="padding:0 18px">
-      <div class="sk sk-hero"></div>
+      <div class="sk sk-hero" style="height:300px;border-radius:28px"></div>
+      <div class="sk-mosaic"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="sk-card"><div class="sk-row"><div class="sk sk-av"></div>
         <div class="sk-lines"><div class="sk sk-l1"></div><div class="sk sk-l2"></div></div>
         <div class="sk sk-pill"></div></div></div>
@@ -3059,9 +3343,9 @@ function renderOverlays() {
   const box = document.getElementById('sheet');
   if (!box) return;
   if (state.compose) { renderCompose(box); return; }
-  if (state.share) { renderSheet(); return; }
+  if (state.share) { renderSheet(); markImages(box); return; }
   if (state.notifOpen) { renderNotif(box); return; }
-  if (state.taskSheet && !state.loading) { renderTaskSheet(box); return; }
+  if (state.taskSheet && !state.loading) { renderTaskSheet(box); markImages(box); return; }
   box.innerHTML = '';
 }
 
@@ -3627,6 +3911,14 @@ document.addEventListener('change', (e) => {
   if (act === 'composeassignee') state.compose.assignee = e.target.value;
   if (act === 'composedue') state.compose.due = e.target.value;
 });
+
+/* Images fade in when they decode, so nothing pops in mid-layout. */
+function markImages(root) {
+  (root || document).querySelectorAll('img').forEach((img) => {
+    if (img.complete && img.naturalWidth) img.classList.add('loaded');
+    else img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+  });
+}
 
 /* A missing image file never shows a broken icon: hide it and let the container gradient show. */
 document.addEventListener('error', (e) => {
