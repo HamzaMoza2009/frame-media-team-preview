@@ -151,7 +151,7 @@ function homeView() {
 
     <div class="overlap">
       <div class="oc-mid">
-        <div class="oc-t">${pr ? pr.done + '/' + pr.total + ' subtasks done' : 'Production in progress'}</div>
+        <div class="oc-t">${pr ? pr.done + '/' + pr.total + ' subtasks done' : 'Production in progress'} <span>· ${hero.title.split('—')[0].trim()}</span></div>
         <div class="bar"><i style="width:${pr ? pr.pct : 40}%"></i></div>
       </div>
       <button class="oc-btn" data-nav="/tasks">Open ${icon('chevR')}</button>
@@ -317,7 +317,7 @@ function tasksView() {
 
   ${c.createTask ? `<button class="btn primary block" style="margin-top:14px" data-act="new">${icon('plus')} New task</button>` : ''}
 
-  ${list.length ? `<div class="swipe-teach" style="margin-top:14px">${icon('swipe')} Swipe left to move a task forward, right to move it back <span class="arw">${icon('arrowRight')}</span></div>` : ''}
+  ${list.length ? `<div class="swipe-teach" style="margin-top:12px">${icon('swipe')}<span class="tx">Swipe a card to change its status</span><span class="arw">${icon('arrowRight')}</span></div>` : ''}
 
   ${lanes.map(([k, label, items]) => `
     <div class="lane">
