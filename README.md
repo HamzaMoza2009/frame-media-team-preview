@@ -52,6 +52,14 @@ Pick any account on the sign-in screen, or deep-link with `?u=<id>`:
 
 Other ids: `nour`, `youssef`, `ali`, `jana`, `ziad`, `mariam`, `kareem`, `laila`.
 
+## What is in it
+
+- Create task: title, description, task type (normal or tree), team, assignee
+  (defaults to unassigned), and an optional due date. A tree task gets subtasks and a
+  progress bar; a normal task keeps one status.
+- Library is split into **Team Drive** (every file in the team, where uploads land) and
+  **Assets** (reusable brand material), with a segmented control at the top.
+
 ## Notes
 
 - The theme switch is in the header on every screen after sign-in, and in
