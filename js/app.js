@@ -249,6 +249,8 @@ function render() {
 
   const wrapped = inner.includes('class="screen') ? inner : `<div class="screen">${inner}</div>`;
   app.innerHTML = shell(wrapped);
+  document.body.classList.toggle('chat-lock', path === '/assistant');
+  if (path === '/assistant') window.scrollTo(0, 0);
 
   if (state.focus === 'libSearch') {
     const el = document.getElementById('libSearch');
@@ -300,12 +302,37 @@ function fmtDue(iso) {
   return `${wd} ${d.getDate()} ${mo}`;
 }
 
+/* Claiming from the open pool. The card animates out, then the lists re-render. */
+function claimTask(id) {
+  const t = DATA.tasks.find((x) => x.id === id);
+  const u = currentUser();
+  if (!t || !u || t.assignee) return;
+  const card = document.querySelector(`.pool-card[data-pool="${id}"]`);
+  if (card) card.classList.add('claimed');
+  setTimeout(() => {
+    t.assignee = u.id;
+    if (t.status === 'todo') t.status = 'progress';
+    toast(`Claimed — ${t.title.split('—')[0].trim()} is yours`);
+    render();
+  }, 200);
+}
+
+function releaseTask(id) {
+  const t = DATA.tasks.find((x) => x.id === id);
+  const u = currentUser();
+  if (!t || !u) return;
+  if (t.assignee !== u.id && u.role !== 'admin') return;
+  t.assignee = null;
+  toast('Released to the open pool');
+  go('/tasks');
+}
+
 function openCompose() {
   const u = currentUser();
   state.compose = {
     title: '', desc: '', type: 'normal',
     team: u && u.team && DATA.teams[u.team] ? u.team : 'design',
-    assignee: '', due: ''
+    due: ''
   };
   renderOverlays();
 }
@@ -320,7 +347,7 @@ function createTask() {
     team: c.team,
     title: c.title.trim(),
     desc: c.desc.trim() || 'No description yet.',
-    assignee: c.assignee || null,
+    assignee: null,   // tasks are created unowned and claimed from the pool
     status: 'todo',
     priority: 'medium',
     deadline: fmtDue(c.due),
@@ -384,11 +411,7 @@ function renderCompose(box) {
         ${teams.map((k) => `<option value="${k}" ${c.team === k ? 'selected' : ''}>${DATA.teams[k].name}</option>`).join('')}
       </select>
 
-      <label class="fl" for="cAssignee">Assignee</label>
-      <select class="fi" id="cAssignee" data-act="composeassignee">
-        <option value="">Unassigned — anyone in the team can</option>
-        ${members.map((p) => `<option value="${p.id}" ${c.assignee === p.id ? 'selected' : ''}>${p.name}${p.role === 'lead' ? ' · lead' : ''}</option>`).join('')}
-      </select>
+      <div class="hint" style="margin-top:14px">${icon('users')} This task starts unowned. It lands in the open pool and anyone on the team can claim it.</div>
 
       <label class="fl" for="cDue">Due date <span class="opt">optional</span></label>
       <input class="fi" id="cDue" type="date" data-act="composedue" value="${c.due}" />
@@ -844,6 +867,8 @@ function handleClick(e) {
   }
   if (act === 'upload') { toast('Upload is disabled in the prototype'); return; }
   if (act === 'new') { openCompose(); return; }
+  if (act === 'claim') { claimTask(id); return; }
+  if (act === 'release') { releaseTask(id); return; }
   if (act === 'libtab') { state.libTab = id; state.cat = 'All'; state.query = ''; render(); return; }
   if (act === 'composetype') { state.compose.type = id; renderOverlays(); return; }
   if (act === 'composecancel') { state.compose = null; renderOverlays(); return; }
@@ -971,7 +996,6 @@ document.addEventListener('change', (e) => {
   const act = e.target.dataset && e.target.dataset.act;
   if (!state.compose) return;
   if (act === 'composeteam') { state.compose.team = e.target.value; state.compose.assignee = ''; renderOverlays(); }
-  if (act === 'composeassignee') state.compose.assignee = e.target.value;
   if (act === 'composedue') state.compose.due = e.target.value;
 });
 
