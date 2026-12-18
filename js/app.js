@@ -74,7 +74,9 @@ const state = {
   theme: 'dark',
   taskSheet: null,
   notifOpen: false,
-  notifRead: false
+  notifRead: false,
+  compose: null,     // create-task form state
+  libTab: 'drive'    // library area: 'drive' | 'assets'
 };
 
 function applyTheme(t, persist) {
@@ -83,7 +85,10 @@ function applyTheme(t, persist) {
   if (persist) { try { localStorage.setItem('mh-theme', t); } catch (e) {} }
 }
 
-function P(id) { return DATA.people.find(p => p.id === id) || { id, name: id, initials: '?', title: '', team: 'design' }; }
+function P(id) {
+  if (!id) return { id: '', name: 'Unassigned', initials: '—', title: 'Unassigned', team: '', color: '#8a8a95', role: '' };
+  return DATA.people.find(p => p.id === id) || { id, name: id, initials: '?', title: '', team: 'design', color: '#8a8a95' };
+}
 function currentUser() { return state.user ? P(state.user) : null; }
 function caps(u) { return CAPS[(u && u.role) || 'guest']; }
 function myTeam(u) { return u.role === 'admin' || u.role === 'guest' ? null : DATA.teams[u.team]; }
@@ -259,9 +264,124 @@ function skeletonView() {
 }
 
 /* ---------------- overlays ---------------- */
+/* ---------------- create task ---------------- */
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"]/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]));
+
+function fmtDue(iso) {
+  if (!iso) return 'No deadline';
+  const d = new Date(iso + 'T12:00:00');
+  if (isNaN(d.getTime())) return 'No deadline';
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+  const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+  return `${wd} ${d.getDate()} ${mo}`;
+}
+
+function openCompose() {
+  const u = currentUser();
+  state.compose = {
+    title: '', desc: '', type: 'normal',
+    team: u && u.team && DATA.teams[u.team] ? u.team : 'design',
+    assignee: '', due: ''
+  };
+  renderOverlays();
+}
+
+function createTask() {
+  const c = state.compose;
+  if (!c || !c.title.trim()) return;
+  const id = 't' + (DATA.tasks.length + 30);
+  DATA.tasks.unshift({
+    id,
+    type: c.type,
+    team: c.team,
+    title: c.title.trim(),
+    desc: c.desc.trim() || 'No description yet.',
+    assignee: c.assignee || null,
+    status: 'todo',
+    priority: 'medium',
+    deadline: fmtDue(c.due),
+    due: c.due || '',
+    image: 'assets/img/shoot-bookfair.jpg',
+    subtasks: c.type === 'tree' ? [] : undefined,
+    comments: [],
+    attachments: []
+  });
+  state.compose = null;
+  state.taskSheet = null;
+  state.filter = 'all';
+  toast(c.type === 'tree' ? 'Tree task created — add its first subtask' : 'Task created');
+  go('/tasks');
+}
+
+function renderCompose(box) {
+  const c = state.compose;
+  const teams = ['design', 'photo', 'edit'];
+  const members = DATA.people.filter((p) => p.team === c.team && p.role !== 'admin' && p.role !== 'guest');
+  box.innerHTML = `
+  <div class="overlay" data-act="composecancel"></div>
+  <div class="sheet compose-sheet">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <div>
+        <div class="eyebrow">New</div>
+        <h2>Create task</h2>
+      </div>
+      <button class="icon-btn" data-act="composecancel" aria-label="Close">${icon('x')}</button>
+    </div>
+
+    <div class="cs-body">
+      <label class="fl" for="cTitle">Title</label>
+      <input class="fi" id="cTitle" data-act="ctitle" placeholder="e.g. Courtside set, second half" value="${esc(c.title)}" autocomplete="off" />
+
+      <label class="fl" for="cDesc">Description</label>
+      <textarea class="fi ta" id="cDesc" data-act="cdesc" placeholder="What needs to be done — add links, sizes or notes for the owner">${esc(c.desc)}</textarea>
+
+      <label class="fl">Task type</label>
+      <div class="type-cards">
+        <button class="type-card ${c.type === 'normal' ? 'on' : ''}" data-act="composetype" data-id="normal" aria-pressed="${c.type === 'normal'}">
+          <span class="tc-ic">${icon('file')}</span>
+          <span class="tc-t">Normal task</span>
+          <span class="tc-d">One clear job with one status.</span>
+          <span class="tc-check">${icon('check')}</span>
+        </button>
+        <button class="type-card ${c.type === 'tree' ? 'on' : ''}" data-act="composetype" data-id="tree" aria-pressed="${c.type === 'tree'}">
+          <span class="tc-ic">${icon('tasks')}</span>
+          <span class="tc-t">Tree task</span>
+          <span class="tc-d">A big job that splits into subtasks with a progress bar.</span>
+          <span class="tc-check">${icon('check')}</span>
+        </button>
+      </div>
+      ${c.type === 'tree'
+        ? `<div class="hint">${icon('tasks')} This task gets a progress bar and holds subtasks. Add the first one after it is created.</div>`
+        : `<div class="hint">${icon('file')} One owner, one status. Best for a single deliverable.</div>`}
+
+      <label class="fl" for="cTeam">Team</label>
+      <select class="fi" id="cTeam" data-act="composeteam">
+        ${teams.map((k) => `<option value="${k}" ${c.team === k ? 'selected' : ''}>${DATA.teams[k].name}</option>`).join('')}
+      </select>
+
+      <label class="fl" for="cAssignee">Assignee</label>
+      <select class="fi" id="cAssignee" data-act="composeassignee">
+        <option value="">Unassigned — anyone in the team can</option>
+        ${members.map((p) => `<option value="${p.id}" ${c.assignee === p.id ? 'selected' : ''}>${p.name}${p.role === 'lead' ? ' · lead' : ''}</option>`).join('')}
+      </select>
+
+      <label class="fl" for="cDue">Due date <span class="opt">optional</span></label>
+      <input class="fi" id="cDue" type="date" data-act="composedue" value="${c.due}" />
+      <div class="hint">Leave it empty if the task has no deadline.</div>
+    </div>
+
+    <div class="cs-actions">
+      <button class="btn" data-act="composecancel">Cancel</button>
+      <button class="btn primary" id="cCreate" data-act="composecreate" ${c.title.trim() ? '' : 'disabled'}>Create task</button>
+    </div>
+  </div>`;
+}
+
 function renderOverlays() {
   const box = document.getElementById('sheet');
   if (!box) return;
+  if (state.compose) { renderCompose(box); return; }
   if (state.share) { renderSheet(); return; }
   if (state.notifOpen) { renderNotif(box); return; }
   if (state.taskSheet && !state.loading) { renderTaskSheet(box); return; }
@@ -699,7 +819,11 @@ function handleClick(e) {
     return;
   }
   if (act === 'upload') { toast('Upload is disabled in the prototype'); return; }
-  if (act === 'new') { toast('New task form comes with the build'); return; }
+  if (act === 'new') { openCompose(); return; }
+  if (act === 'libtab') { state.libTab = id; state.cat = 'All'; state.query = ''; render(); return; }
+  if (act === 'composetype') { state.compose.type = id; renderOverlays(); return; }
+  if (act === 'composecancel') { state.compose = null; renderOverlays(); return; }
+  if (act === 'composecreate') { createTask(); return; }
   if (act === 'assign') { toast('Assignee picker comes with the build'); return; }
   if (act === 'noop') { return; }
 }
@@ -805,6 +929,33 @@ function tsUp() {
   tsDrag = null;
   if (dy > 100) closeTaskSheet();
 }
+
+/* ---------------- global listeners ---------------- */
+/* Create-task form: keep state in sync without re-rendering, so focus is never lost. */
+document.addEventListener('input', (e) => {
+  const act = e.target.dataset && e.target.dataset.act;
+  if (!state.compose) return;
+  if (act === 'ctitle') {
+    state.compose.title = e.target.value;
+    const btn = document.getElementById('cCreate');
+    if (btn) btn.disabled = !e.target.value.trim();
+  }
+  if (act === 'cdesc') state.compose.desc = e.target.value;
+});
+
+document.addEventListener('change', (e) => {
+  const act = e.target.dataset && e.target.dataset.act;
+  if (!state.compose) return;
+  if (act === 'composeteam') { state.compose.team = e.target.value; state.compose.assignee = ''; renderOverlays(); }
+  if (act === 'composeassignee') state.compose.assignee = e.target.value;
+  if (act === 'composedue') state.compose.due = e.target.value;
+});
+
+/* A missing image file never shows a broken icon: hide it and let the container gradient show. */
+document.addEventListener('error', (e) => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG') { t.classList.add('img-fail'); t.setAttribute('aria-hidden', 'true'); }
+}, true);
 
 /* ---------------- boot ---------------- */
 function boot() {

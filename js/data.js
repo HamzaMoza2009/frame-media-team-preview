@@ -181,6 +181,17 @@ const DATA = (() => {
     { id:'a6', name:'Photo delivery checklist', cat:'Docs', type:'fil', kind:'PDF', size:'0.4 MB', img:'assets/img/shoot-basketball.jpg', updated:'Updated 3w ago' }
   ];
 
+  const drive = [
+    { id:'d1', name:'Sports day — selects',      kind:'JPG',  size:'312 MB', by:'ali',    when:'2h ago',  folder:'Sports day', img:'assets/img/shoot-track.jpg' },
+    { id:'d2', name:'Sports day — master edit',  kind:'MP4',  size:'1.8 GB', by:'jana',   when:'3h ago',  folder:'Sports day', img:'assets/img/shoot-concert.jpg' },
+    { id:'d3', name:'Winter concert — multicam', kind:'PRPROJ', size:'740 MB', by:'kareem', when:'yesterday', folder:'Winter concert', img:'assets/img/shoot-concert.jpg' },
+    { id:'d4', name:'Team portraits — batch 2',  kind:'JPG',  size:'188 MB', by:'mariam', when:'yesterday', folder:'Portraits', img:'assets/img/shoot-portrait.jpg' },
+    { id:'d5', name:'Semi-final — courtside set', kind:'JPG', size:'96 MB',  by:'nour',   when:'2d ago',  folder:'Basketball', img:'assets/img/shoot-basketball.jpg' },
+    { id:'d6', name:'Book fair — wide shots',    kind:'JPG',  size:'54 MB',  by:'ali',    when:'4d ago',  folder:'Book fair', img:'assets/img/shoot-bookfair.jpg' },
+    { id:'d7', name:'Poster exports — A3 print', kind:'PDF',  size:'28 MB',  by:'omar',   when:'5d ago',  folder:'Print', img:'assets/img/asset-gallery.jpg' },
+    { id:'d8', name:'Interview audio — raw',     kind:'WAV',  size:'420 MB', by:'jana',   when:'1w ago',  folder:'Audio', img:'assets/img/asset-intro.jpg' }
+  ];
+
   const course = {
     title:'Media Team Foundations',
     blurb:'Six short modules on how the team shoots, edits and ships. Finish them and the application opens.',
@@ -206,5 +217,5 @@ const DATA = (() => {
     { who:'nour',  text:'completed “Courtside set, second half”', when:'4h' }
   ];
 
-  return { people, teams, tasks, library, course, requests, activity };
+  return { people, teams, tasks, library, drive, course, requests, activity };
 })();

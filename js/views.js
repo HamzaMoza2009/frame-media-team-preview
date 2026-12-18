@@ -31,7 +31,7 @@ function progressOf(task) {
   if (task.type !== 'tree' || !task.subtasks) return null;
   const total = task.subtasks.length;
   const done = task.subtasks.filter(s => s.status === 'done').length;
-  return { done, total, pct: Math.round((done / total) * 100) };
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
 }
 
 function taskScope() {
@@ -458,72 +458,87 @@ function taskView(id, inSheet) {
 }
 
 /* ---------------- library ---------------- */
+function fileRow(f) {
+  const p = P(f.by);
+  return `<div class="file-row">
+    <div class="fr-thumb"><img src="${f.img}" alt=""><span class="fr-ty">${f.kind}</span></div>
+    <div class="fr-main">
+      <div class="fr-nm">${f.name}</div>
+      <div class="fr-meta">${f.kind} · ${f.size} · ${p.name.split(' ')[0]} · ${f.when}</div>
+    </div>
+    <button class="fr-act" data-act="downloadasset" data-id="${f.id}" aria-label="Download">${icon('download')}</button>
+    <button class="fr-act" data-act="share" data-kind="asset" data-id="${f.id}" aria-label="Share">${icon('share')}</button>
+  </div>`;
+}
+
 function libraryView() {
   const u = currentUser();
   const c = caps(u);
+  const tab = state.libTab || 'drive';
   const cats = ['All','Brand','Intros','Templates','Colour','Docs'];
   let items = DATA.library;
   if (state.cat !== 'All') items = items.filter(a => a.cat === state.cat);
   if (state.query) items = items.filter(a => (a.name + ' ' + a.cat).toLowerCase().includes(state.query.toLowerCase()));
 
-  return `
-  <div class="page-head">
-    <div>
-      <div class="eyebrow">Shared assets</div>
-      <h1 class="display">Library</h1>
+  const assets = `
+    <div class="search">
+      ${icon('search')}
+      <input id="libSearch" placeholder="Search logos, intros, templates…" value="${state.query}" data-act="search">
     </div>
-    ${c.manageLibrary
-      ? `<button class="btn sm" data-act="upload">${icon('upload')} Upload</button>`
-      : `<span class="pill" style="color:var(--muted);background:rgba(255,255,255,.05)">${icon('download')} View &amp; download</span>`}
-  </div>
-
-  <div class="search">
-    ${icon('search')}
-    <input id="libSearch" placeholder="Search logos, intros, templates…" value="${state.query}" data-act="search">
-  </div>
-
-  <div class="chips wrap">
-    ${cats.map(c2 => `<button class="chip ${state.cat === c2 ? 'on' : ''}" data-act="cat" data-id="${c2}">${c2}</button>`).join('')}
-  </div>
-
-  <div class="collections">
-    <button class="collection" data-act="noop">${icon('folder')} Brand kit <span class="n">12</span></button>
-    <button class="collection" data-act="noop">${icon('folder')} Intros <span class="n">6</span></button>
-    <button class="collection" data-act="noop">${icon('folder')} Sports day <span class="n">214</span></button>
-  </div>
-
-  ${items.length ? '' : emptyState('library', 'No assets match', 'Nothing in the library matches that search. Try another word or clear the filters.', 'Clear filters', 'clearsearch', '')}
-
-  <div class="assets">
-    ${items.map(a => `
-      <div class="asset">
-        <div class="ph" data-act="asset" data-id="${a.id}">
-          <img src="${a.img}" alt="">
-          <span class="ty ${a.type}">${a.type === 'vid' ? 'Video' : a.type === 'img' ? 'Image' : 'File'}</span>
-          ${a.type === 'vid' ? `<div class="play sm">${icon('play')}</div><span class="mchip dur">00:05</span>` : ''}
-          ${a.type === 'img' ? `<span class="mchip res" style="top:auto;bottom:8px;left:8px">4K</span>` : ''}
-        </div>
-        <div class="b">
-          <div class="nm">${a.name}</div>
-          <div class="mt">${a.kind} · ${a.size}</div>
-          <div class="asset-acts">
-            <button class="asset-act" data-act="downloadasset" data-id="${a.id}">${icon('download')} Download</button>
-            <button class="asset-act" data-act="share" data-kind="asset" data-id="${a.id}">${icon('share')} Share</button>
+    <div class="chips wrap">
+      ${cats.map(c2 => `<button class="chip ${state.cat === c2 ? 'on' : ''}" data-act="cat" data-id="${c2}">${c2}</button>`).join('')}
+    </div>
+    ${items.length ? '' : emptyState('library', 'No assets match', 'Nothing in the library matches that search. Try another word or clear the filters.', 'Clear filters', 'clearsearch', '')}
+    <div class="assets">
+      ${items.map(a => `
+        <div class="asset">
+          <div class="ph" data-act="asset" data-id="${a.id}">
+            <img src="${a.img}" alt="">
+            <span class="ty ${a.type}">${a.type === 'vid' ? 'Video' : a.type === 'img' ? 'Image' : 'File'}</span>
+            ${a.type === 'vid' ? `<div class="play sm">${icon('play')}</div><span class="mchip dur">00:05</span>` : ''}
+            ${a.type === 'img' ? `<span class="mchip res" style="top:auto;bottom:8px;left:8px">4K</span>` : ''}
           </div>
-        </div>
-      </div>`).join('')}
+          <div class="b">
+            <div class="nm">${a.name}</div>
+            <div class="mt">${a.kind} · ${a.size}</div>
+            <div class="asset-acts">
+              <button class="asset-act" data-act="downloadasset" data-id="${a.id}">${icon('download')} Download</button>
+              <button class="asset-act" data-act="share" data-kind="asset" data-id="${a.id}">${icon('share')} Share</button>
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+    ${c.manageLibrary ? `<div class="role-note">${icon('shield')} Admin: you can replace or retire assets here.</div>` : `<div class="role-note">${icon('download')} View and download — assets are managed by the admin.</div>`}`;
+
+  const drive = `
+    ${c.createTask || c.manageLibrary ? `<button class="btn primary block" style="margin-top:4px" data-act="upload">${icon('upload')} Upload to Team Drive</button>` : ''}
+    <div class="sec"><span class="sec-num">01</span><span class="sec-lbl">All files</span><span class="sec-line"></span><span class="sec-link">${DATA.drive.length} files</span></div>
+    ${DATA.drive.length
+      ? DATA.drive.map(fileRow).join('')
+      : emptyState('library', 'Team Drive is empty', 'Files the team uploads land here. Upload the first one to get started.', 'Upload a file', 'upload', '')}
+    <div class="sec"><span class="sec-num">02</span><span class="sec-lbl">Brand material</span><span class="sec-line"></span><a class="sec-link" data-act="libtab" data-id="assets">Open assets ${icon('chevR')}</a></div>
+    <div class="row-list">${DATA.library.slice(0, 3).map(a => `
+      <button class="row" data-act="libtab" data-id="assets">
+        <div class="row-th"><img src="${a.img}" alt=""></div>
+        <div class="grow"><div class="nm">${a.name}</div><div class="mt">${a.kind} · ${a.size} · ${a.updated}</div></div>
+        ${icon('chevR')}
+      </button>`).join('')}</div>`;
+
+  return `
+  <header style="padding:10px 0 4px">
+    <span class="kicker">${tab === 'drive' ? 'Everything the team has' : 'Reusable brand material'}</span>
+    <h1 class="ed-display" style="margin-top:8px">Library<em style="color:var(--accent)">.</em></h1>
+    <p class="ed-sub">${tab === 'drive' ? DATA.drive.length + ' files · ' + DATA.library.length + ' brand assets' : DATA.library.length + ' assets everyone can pull from'}</p>
+  </header>
+
+  <div class="segment" style="margin-top:16px">
+    <button class="${tab === 'drive' ? 'on' : ''}" data-act="libtab" data-id="drive">${icon('folder')} Team Drive</button>
+    <button class="${tab === 'assets' ? 'on' : ''}" data-act="libtab" data-id="assets">${icon('layers')} Assets</button>
   </div>
 
-  ${c.manageLibrary ? `<div class="role-note">${icon('shield')} Admin: you can upload and replace library assets.</div>` : ''}
-
-  <div class="section-head"><div class="lbl">Recently updated</div><span class="link">${DATA.library.length} assets</span></div>
-  ${DATA.library.slice(0, 3).map(a => `
-    <div class="task-row" data-act="asset" data-id="${a.id}">
-      <img src="${a.img}" alt="" style="width:34px;height:34px;border-radius:9px;object-fit:cover">
-      <div class="grow"><div class="t">${a.name}</div><div class="m">${a.cat} · ${a.kind}</div></div>
-      <span class="due">${a.updated}</span>
-    </div>`).join('')}`;
+  ${tab === 'drive' ? drive : assets}`;
 }
+
 
 function emptyState(ic, title, desc, actionLabel, action, id) {
   return `<div class="empty">
