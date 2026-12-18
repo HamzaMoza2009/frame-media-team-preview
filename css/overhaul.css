@@ -243,3 +243,8 @@ svg{stroke-width:1.75}
 @media (max-width:699px){ .mosaic{grid-template-rows:104px 104px} }
 .m-c,.m-d{padding:12px}
 .m-c .n,.m-d .n{font-size:30px}
+
+/* desktop: the topbar carries the primary action, so the in-page button is not repeated */
+@media (min-width:1000px){
+  .btn.block[data-act="new"],.btn.block[data-act="upload"]{display:none}
+}
