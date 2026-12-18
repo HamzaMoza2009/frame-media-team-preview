@@ -169,7 +169,25 @@ const DATA = (() => {
       desc:'Six highlight covers matching the new crest.', assignee:'ziad', status:'done', priority:'low',
       deadline:'Done 14 Dec', due:'2026-12-14', image:'assets/img/asset-brand.jpg',
       attachments:[], comments:[]
-    }
+    },
+    {
+      id:'t15', type:'normal', team:'design', title:'Awards night — floor plan graphic',
+      desc:'Simple floor plan for the awards hall: stage, seating rows and the photo corner. A2, print ready.',
+      assignee:null, status:'todo', priority:'medium', deadline:'Wed 23 Dec', due:'2026-12-23',
+      image:'assets/img/asset-gallery.jpg', attachments:[], comments:[]
+    },
+    {
+      id:'t16', type:'normal', team:'edit', title:'Winter fair — 30 second reel',
+      desc:'Vertical cut for the school account. Use the fair footage from Jana, keep it under 30 seconds.',
+      assignee:null, status:'todo', priority:'medium', deadline:'Thu 24 Dec', due:'2026-12-24',
+      image:'assets/img/shoot-concert.jpg', attachments:[], comments:[]
+    },
+    {
+      id:'t17', type:'normal', team:'photo', title:'Staff portraits — reshoot list',
+      desc:'Four staff members missed the first session. Book the studio for an hour and shoot clean headshots.',
+      assignee:null, status:'todo', priority:'low', deadline:'Mon 28 Dec', due:'2026-12-28',
+      image:'assets/img/shoot-portrait.jpg', attachments:[], comments:[]
+    },
   ];
 
   const library = [
@@ -216,6 +234,11 @@ const DATA = (() => {
     { who:'jana',  text:'commented on Winter concert recap', when:'3h' },
     { who:'nour',  text:'completed “Courtside set, second half”', when:'4h' }
   ];
+
+  /* Ownership model: a task is created unowned and claimed from the open pool.
+     Seed mix: a few already claimed, several sitting open. */
+  const seedOwners = { t1:'salma', t2:'jana', t3:'nour', t5:'salma', t6:'ali', t8:'omar' };
+  tasks.forEach((t) => { t.assignee = seedOwners[t.id] || null; });
 
   return { people, teams, tasks, library, drive, course, requests, activity };
 })();
