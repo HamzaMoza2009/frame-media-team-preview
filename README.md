@@ -47,7 +47,7 @@ Pick any account on the sign-in screen, or deep-link with `?u=<id>`:
 | --- | --- | --- |
 | `maha` | Miss Maha Hassan | admin: every team, approvals, library management |
 | `omar` | Omar Khaled | lead: Graphic Design, can create and assign inside the team |
-| `salma` | Salma Hany | member: own team's tasks, library, assistant |
+| `salma` | Salma Tamer | member: own team's tasks, library, assistant |
 | `hamza` | Hamza Moustafa | guest: course and own application only |
 
 Other ids: `nour`, `youssef`, `ali`, `jana`, `ziad`, `mariam`, `kareem`, `laila`.
