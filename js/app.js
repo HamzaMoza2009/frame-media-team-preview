@@ -134,6 +134,16 @@ function pageTitle(path) {
     '/admin':'Overview', '/requests':'Approvals', '/course':'Course', '/status':'Application', '/apply':'Application', '/profile':'Profile' }[path] || 'Media Hub';
 }
 
+/* Closing every open sheet/modal. Called on any route change so a sheet can never
+   float on top of a screen it does not belong to. */
+function closeOverlays() {
+  state.compose = null;
+  state.share = null;
+  state.notifOpen = false;
+  state.taskSheet = null;
+  renderOverlays();
+}
+
 function go(path) {
   if (!canVisit(path)) path = currentUser() && currentUser().role === 'guest' ? '/course' : '/home';
   state.route = path;
@@ -142,7 +152,7 @@ function go(path) {
     catch (e) { location.hash = path; }
   }
   state.focus = null;
-  if (!path.startsWith('/tasks/')) state.taskSheet = null;
+  closeOverlays();
   state.loading = true;
   render();
   window.scrollTo(0, 0);
@@ -1004,7 +1014,7 @@ function boot() {
   window.addEventListener('hashchange', () => {
     const h = (location.hash || '').replace('#', '');
     if (!h) return;
-    if (canVisit(h)) { state.route = h; render(); window.scrollTo(0, 0); }
+    if (canVisit(h)) { state.route = h; closeOverlays(); render(); window.scrollTo(0, 0); }
     else go(P(state.user).role === 'guest' ? '/course' : '/home');
   });
 }
