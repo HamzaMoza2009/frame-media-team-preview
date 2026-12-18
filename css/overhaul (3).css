@@ -248,3 +248,34 @@ svg{stroke-width:1.75}
 @media (min-width:1000px){
   .btn.block[data-act="new"],.btn.block[data-act="upload"]{display:none}
 }
+
+/* ============================================================
+   Follow-up fixes (parent review)
+   1. The summary bar was straddling the hero edge and read as
+      translucent grey over the photo. It is a solid card below
+      the hero now, in both themes.
+   2. The overdue tile clipped its sub-line in dark at 390.
+   3. The swipe hint was two lines; it is one compact line.
+   ============================================================ */
+.overlap{
+  margin:12px 0 0;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--sh-1);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+[data-theme="dark"] .overlap{background:#14141a;border-color:rgba(255,255,255,.1)}
+.overlap .oc-t{color:var(--text);font-size:13px;font-weight:550}
+.overlap .oc-t span{color:var(--muted);font-weight:450}
+.overlap .bar{height:6px}
+.overlap .oc-btn{background:var(--text);color:var(--bg)}
+
+.m-b{padding:12px 13px}
+.m-b .n{font-size:34px;line-height:.92}
+.m-b .k{margin-top:4px;font-size:10px}
+.m-b .m-sub{margin-top:6px;font-size:11px;line-height:1.2;white-space:nowrap;
+  display:block;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset}
+@media (max-width:699px){ .mosaic{grid-template-rows:110px 110px} }
+
+.swipe-teach{padding:6px 10px;margin:10px 0 0;gap:7px;font-size:12px;white-space:nowrap;overflow:hidden}
+.swipe-teach span.tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
